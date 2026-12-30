@@ -95,6 +95,34 @@ config.window_frame = {
   inactive_titlebar_bg = p.bar,
 }
 
+---------------------------------------------------------------------------
+-- THANH TIÊU ĐỀ: bỏ title bar của Windows, gộp nút vào thanh tab
+---------------------------------------------------------------------------
+config.window_decorations = 'INTEGRATED_BUTTONS|RESIZE'
+config.integrated_title_button_style = 'Windows'
+config.integrated_title_buttons = { 'Hide', 'Maximize', 'Close' }
+-- Thanh tab phải luôn hiện vì các nút nằm trong đó
+config.enable_tab_bar = true
+config.hide_tab_bar_if_only_one_tab = false
+config.use_fancy_tab_bar = true
+
+-- Tên tab: ưu tiên tên tự đặt, còn "wslhost.exe" thì hiện "WSL"
+local function get_title(tab)
+  if tab.tab_title and #tab.tab_title > 0 then
+    return tab.tab_title
+  end
+  return (tab.active_pane.title:gsub('wslhost%.exe', 'WSL'))
+end
+
+wezterm.on('format-tab-title', function(tab)
+  return ' ' .. (tab.tab_index + 1) .. ': ' .. get_title(tab) .. ' '
+end)
+
+-- Tiêu đề cửa sổ, vẫn hiện ở taskbar và Alt+Tab
+wezterm.on('format-window-title', function(tab)
+  return get_title(tab)
+end)
+
 -- WezTerm tự nạp lại config khi Windows đổi chế độ màu.
 -- Dự phòng: kiểm tra lại lúc cửa sổ hoạt động
 wezterm.on('update-status', function()
